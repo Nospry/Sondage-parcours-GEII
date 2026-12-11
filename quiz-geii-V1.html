@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz : quel parcours BUT GEII ?</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#5d6578;--bd:#dfe3ee;--ac:#3b5bdb;--ese:#7048e8;--aii:#e8590c;--eme:#2b8a3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161d;--card:#1e222c;--tx:#eceff6;--mut:#a0a8bb;--bd:#323848;--ac:#748ffc;--ese:#9775fa;--aii:#ff922b;--eme:#51cf66}}
+:root[data-theme="dark"]{--bg:#14161d;--card:#1e222c;--tx:#eceff6;--mut:#a0a8bb;--bd:#323848;--ac:#748ffc;--ese:#9775fa;--aii:#ff922b;--eme:#51cf66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{margin:0 0 6px}
+h3{margin:14px 0 4px;font-size:1rem}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:16px}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.cnt{color:var(--mut);font-size:.85rem;margin:0 0 14px}
+.q{font-size:1.1rem;font-weight:600;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;background:transparent;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px;font:inherit;cursor:pointer}
+.opt:hover,.opt:focus-visible{border-color:var(--ac);outline:none}
+.btn{background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.back{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:0;margin-top:4px}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;color:#fff;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.95rem}
+.row b{width:48px}
+.track{flex:1;height:12px;background:var(--bd);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%}
+.row span{width:42px;text-align:right;color:var(--mut)}
+ul{padding-left:20px;margin:4px 0}
+.pc{border-left:5px solid var(--bd)}
+.qr{text-align:center}
+#qrbox{display:inline-block;background:#fff;padding:12px;border-radius:10px;margin-top:8px}
+.hide{display:none}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Quel parcours BUT GEII est fait pour toi ?</h1>
+<p class="sub">ESE, AII ou EME : 12 questions, réponds au feeling. Les descriptions détaillées des parcours sont en bas de page.</p>
+
+<div id="quiz" class="card">
+  <div class="bar"><i id="prog" style="width:0%"></i></div>
+  <p class="cnt" id="cnt"></p>
+  <p class="q" id="qtxt"></p>
+  <div id="opts"></div>
+  <button class="back" id="backbtn" onclick="back()">← Question précédente</button>
+</div>
+
+<div id="result" class="hide"></div>
+
+<h2 style="margin-top:28px">Les 3 parcours en détail</h2>
+<div id="detail"></div>
+
+<div class="card qr">
+  <strong>Partage ce quiz</strong><br>
+  <small>Scanne le QR code pour le faire sur ton téléphone.</small><br>
+  <div id="qrbox"></div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var SHARE_URL = ""; // optionnel : colle ici l’adresse finale de ton site, sinon l’adresse de la page est utilisée
+var P = {
+ E:{n:"ESE",full:"Électronique et Systèmes Embarqués",c:"var(--ese)",
+  d:"Tu aimes comprendre comment fonctionnent les objets électroniques et les faire vivre avec du code : cartes, microcontrôleurs, capteurs, signaux, communications.",
+  study:"Électronique analogique et numérique, conception de cartes (CAO), microcontrôleurs et programmation embarquée en C, FPGA, traitement du signal, capteurs, communications sans fil et réseaux, objets connectés.",
+  profil:"Curieux de la technique en détail, à l’aise avec la logique et le code, patient pour mesurer, tester et déboguer.",
+  j:["Technicien ou ingénieur en systèmes embarqués","Concepteur d’objets connectés, de drones, de matériel télécoms","Développeur hardware ou firmware","Test et validation de produits électroniques"],
+  suite:"Écoles d’ingénieurs (électronique, télécoms, informatique embarquée), licence pro, master."},
+ A:{n:"AII",full:"Automatisme et Informatique Industrielle",c:"var(--aii)",
+  d:"Tu es attiré par les systèmes qui se pilotent tout seuls : automates, robots, supervision, réseaux industriels, avec une bonne dose de programmation.",
+  study:"Automatismes et automates programmables, robotique, supervision (SCADA), réseaux et bus industriels, capteurs et actionneurs, informatique industrielle, régulation, sécurité des systèmes, industrie 4.0.",
+  profil:"À l’aise pour voir un système dans son ensemble, aimant la logique, la programmation et le côté concret d’une machine qui fonctionne.",
+  j:["Automaticien, roboticien","Technicien en intégration et maintenance industrielle","Responsable de ligne de production automatisée","Chargé d’affaires en automatisme"],
+  suite:"Écoles d’ingénieurs (automatique, informatique industrielle, mécatronique), licence pro, master."},
+ M:{n:"EME",full:"Électricité et Maîtrise de l’Énergie",c:"var(--eme)",
+  d:"Tu veux agir sur l’énergie : la produire, la convertir, la stocker et la distribuer, dans une logique de transition énergétique.",
+  study:"Électrotechnique, machines électriques, électronique de puissance, réseaux électriques, énergies renouvelables, stockage, efficacité énergétique, bâtiment et mobilité électriques, normes et sécurité.",
+  profil:"Attiré par le concret, la physique et les enjeux écologiques, avec le goût des installations, des mesures et du dimensionnement.",
+  j:["Technicien ou chargé d’affaires en énergies renouvelables","Bureau d’études électrique, gestion de réseaux","Mobilité électrique et bornes de recharge","Efficacité énergétique et maintenance d’installations"],
+  suite:"Écoles d’ingénieurs (génie électrique, énergie), licence pro, master."}
+};
+// Chaque réponse : [texte, parcours] ; E = ESE, A = AII, M = EME
+var Q = [
+ ["Au lycée, quelle matière te plaît le plus ?",[["Informatique / NSI et maths","E"],["Sciences de l’ingénieur / technologie","A"],["Physique-chimie","M"]]],
+ ["Tu as un week-end libre. Tu…",[["Bidouilles un Arduino ou un Raspberry Pi","E"],["Construis un système automatisé (domotique, robot, imprimante 3D)","A"],["Étudies comment alimenter une maison avec des panneaux solaires","M"]]],
+ ["Quel projet te donnerait le plus envie ?",[["Concevoir une carte électronique pour un objet connecté","E"],["Programmer un robot ou automatiser une chaîne de production","A"],["Installer des panneaux solaires ou une borne de recharge","M"]]],
+ ["Quel type de travail préfères-tu au quotidien ?",[["Du code embarqué et du traitement du signal","E"],["De la programmation d’automates et de la supervision","A"],["Du dimensionnement et de l’électrotechnique","M"]]],
+ ["Quelle thématique t’attire le plus ?",[["Objets connectés, drones, télécoms","E"],["Usines intelligentes, robots, industrie 4.0","A"],["Transition énergétique, véhicules électriques, réseaux","M"]]],
+ ["En TP, tu préfères…",[["Souder, mesurer et déboguer un circuit","E"],["Faire fonctionner un système complet avec un automate","A"],["Câbler et tester un moteur ou un convertisseur de puissance","M"]]],
+ ["Quel cadre de travail te convient le mieux ?",[["Un labo ou un bureau d’études, devant un banc de test et un écran","E"],["Une usine ou un atelier, au contact des machines","A"],["Du terrain : chantiers, installations, rencontres avec les clients","M"]]],
+ ["Quelle échelle te parle le plus ?",[["Le tout petit : puces, capteurs, composants","E"],["Le système complet : une machine ou une ligne de production","A"],["Le gros et puissant : moteurs, réseaux, centrales","M"]]],
+ ["Quelle actualité attire ton attention ?",[["La sortie d’une nouvelle puce ou d’un nouveau smartphone","E"],["Les robots humanoïdes et les usines du futur","A"],["Le prix de l’énergie et le développement des renouvelables","M"]]],
+ ["Face à un problème technique, tu…",[["Analyses les signaux et cherches le bug dans le code ou le circuit","E"],["Décomposes le fonctionnement étape par étape (séquences, logique)","A"],["Mesures les grandeurs physiques (tension, courant, puissance)","M"]]],
+ ["Quelle valeur compte le plus pour toi ?",[["Innover et miniaturiser","E"],["Gagner en efficacité et en productivité","A"],["Avoir un impact écologique positif","M"]]],
+ ["Dans 10 ans, tu te vois…",[["Concepteur de produits électroniques innovants","E"],["Expert de l’automatisation et de la robotique","A"],["Acteur de la transition énergétique","M"]]]
+];
+var s, i, ans, order;
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+function start(){ans=[];i=0;order=Q.map(function(q){return shuffle(q[1])});$("result").classList.add("hide");$("quiz").classList.remove("hide");show()}
+function show(){
+  $("qtxt").textContent=Q[i][0];
+  $("cnt").textContent="Question "+(i+1)+" sur "+Q.length;
+  $("prog").style.width=(i/Q.length*100)+"%";
+  $("backbtn").style.visibility=i>0?"visible":"hidden";
+  var o=$("opts");o.innerHTML="";
+  order[i].forEach(function(r){
+    var b=document.createElement("button");
+    b.className="opt";b.textContent=r[0];
+    b.onclick=function(){ans[i]=r[1];i++;i<Q.length?show():finish()};
+    o.appendChild(b);
+  });
+}
+function back(){if(i>0){i--;show()}}
+function finish(){
+  $("quiz").classList.add("hide");
+  s={E:0,A:0,M:0};ans.forEach(function(k){s[k]++});
+  var keys=["E","A","M"],max=Math.max(s.E,s.A,s.M),top=keys.filter(function(k){return s[k]===max});
+  var h="";
+  if(top.length>1){
+    h+='<div class="card"><h2>Profil mixte : '+top.map(function(k){return P[k].n}).join(" / ")+'</h2><p>Tes réponses se partagent entre plusieurs parcours. Lis les descriptions ci-dessous, discute avec des étudiants et visite les plateaux techniques de ton IUT pour trancher.</p></div>';
+  }
+  top.forEach(function(k){
+    var p=P[k];
+    h+='<div class="card"><span class="tag" style="background:'+p.c+'">'+(top.length>1?"Piste":"Ton parcours")+'</span><h2>'+p.n+' : '+p.full+'</h2><p>'+p.d+'</p><strong>Débouchés possibles</strong><ul>'+p.j.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>';
+  });
+  h+='<div class="card"><strong>Ton profil</strong>';
+  keys.forEach(function(k){
+    var pc=Math.round(s[k]/Q.length*100);
+    h+='<div class="row"><b>'+P[k].n+'</b><div class="track"><i style="width:'+pc+'%;background:'+P[k].c+'"></i></div><span>'+pc+'%</span></div>';
+  });
+  h+='<p><small>Ce quiz est une indication, pas un verdict. Renseigne-toi aussi auprès de ton IUT et lors des journées portes ouvertes.</small></p><button class="btn" onclick="start()">Refaire le quiz</button></div>';
+  $("result").innerHTML=h;$("result").classList.remove("hide");
+  window.scrollTo(0,0);
+}
+function detail(){
+  var h="";
+  ["E","A","M"].forEach(function(k){
+    var p=P[k];
+    h+='<div class="card pc" style="border-left-color:'+p.c+'"><span class="tag" style="background:'+p.c+'">'+p.n+'</span><h3 style="margin-top:0">'+p.full+'</h3><p>'+p.d+'</p>'
+     +'<h3>Ce que tu étudies</h3><p>'+p.study+'</p>'
+     +'<h3>Profil type</h3><p>'+p.profil+'</p>'
+     +'<h3>Métiers visés</h3><ul>'+p.j.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>'
+     +'<h3>Poursuite d’études</h3><p>'+p.suite+'</p></div>';
+  });
+  h+='<p><small>Le BUT GEII dure 3 ans (bac+3), avec un tronc commun puis une spécialisation en parcours. Les parcours proposés, le moment du choix et les possibilités d’alternance varient selon les IUT : vérifie sur le site de celui qui t’intéresse.</small></p>';
+  $("detail").innerHTML=h;
+}
+detail();start();
+try{new QRCode($("qrbox"),{text:SHARE_URL||location.href,width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qrbox").textContent="QR indisponible"}
+</script>
+</body>
+</html>
